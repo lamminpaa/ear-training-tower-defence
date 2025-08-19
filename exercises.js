@@ -6,23 +6,27 @@ class ExerciseSystem {
         this.correctAnswers = 0;
         this.totalQuestions = 0;
         this.difficulty = 'medium';
+        this.streak = 0;
+        this.autoPlayDelay = 1500;
+        this.isAnswering = false;
+        this.questionTimer = null;
         
         this.exerciseTypes = {
             'interval': {
-                name: 'Interval Recognition',
-                description: 'Identify the interval to defend your tower!',
+                name: 'Interval Recognition Task',
+                description: 'Identify the interval to earn coins!',
                 generate: () => this.generateIntervalExercise(),
                 play: (exercise) => this.playInterval(exercise)
             },
             'chord': {
-                name: 'Chord Recognition',
-                description: 'Identify the chord type to strengthen your defense!',
+                name: 'Chord Recognition Task',
+                description: 'Identify the chord to earn coins!',
                 generate: () => this.generateChordExercise(),
                 play: (exercise) => this.playChord(exercise)
             },
             'scale': {
-                name: 'Scale Recognition',
-                description: 'Identify the scale to unlock powerful attacks!',
+                name: 'Scale Recognition Task',
+                description: 'Identify the scale to earn coins!',
                 generate: () => this.generateScaleExercise(),
                 play: (exercise) => this.playScale(exercise)
             }
@@ -30,7 +34,14 @@ class ExerciseSystem {
         
         this.currentExerciseType = 'interval';
         this.setupEventListeners();
+        this.startContinuousMode();
+    }
+
+    startContinuousMode() {
         this.generateNewExercise();
+        setTimeout(() => {
+            this.playCurrentExercise();
+        }, 500);
     }
 
     setupEventListeners() {
@@ -58,6 +69,71 @@ class ExerciseSystem {
         
         this.updateAnswerOptions();
         this.clearFeedback();
+        this.isAnswering = false;
+        
+        this.enableAnswerButtons();
+        this.startTimerBar();
+        
+        if (this.questionTimer) {
+            clearTimeout(this.questionTimer);
+        }
+        
+        this.questionTimer = setTimeout(() => {
+            if (!this.isAnswering) {
+                this.handleTimeout();
+            }
+        }, 10000);
+    }
+    
+    startTimerBar() {
+        const timerBar = document.getElementById('timer-bar');
+        if (timerBar) {
+            timerBar.style.transition = 'none';
+            timerBar.style.width = '100%';
+            timerBar.className = '';
+            
+            setTimeout(() => {
+                timerBar.style.transition = 'width 10s linear';
+                timerBar.style.width = '0%';
+                
+                setTimeout(() => {
+                    timerBar.className = 'warning';
+                }, 6000);
+                
+                setTimeout(() => {
+                    timerBar.className = 'danger';
+                }, 8500);
+            }, 50);
+        }
+    }
+    
+    handleTimeout() {
+        this.showFeedback(`Time's up! The answer was ${this.getAnswerLabel(this.currentExercise.correctAnswer)}`, 'incorrect');
+        this.streak = 0;
+        this.gameEngine.gameStats.health -= 3;
+        this.gameEngine.updateUI();
+        this.updateStreakDisplay();
+        
+        if (this.gameEngine.gameStats.health <= 0) {
+            this.gameEngine.gameOver();
+        }
+        
+        setTimeout(() => {
+            this.startContinuousMode();
+        }, 1500);
+    }
+    
+    enableAnswerButtons() {
+        document.querySelectorAll('.answer-btn').forEach(btn => {
+            btn.disabled = false;
+            btn.classList.remove('correct', 'incorrect');
+        });
+    }
+    
+    disableAnswerButtons() {
+        document.querySelectorAll('.answer-btn').forEach(btn => {
+            btn.disabled = true;
+        });
     }
 
     generateIntervalExercise() {
@@ -249,9 +325,18 @@ class ExerciseSystem {
     }
 
     handleAnswer(selectedAnswer) {
+        if (this.isAnswering) return;
+        this.isAnswering = true;
+        
+        if (this.questionTimer) {
+            clearTimeout(this.questionTimer);
+        }
+        
         this.totalQuestions++;
         
         const isCorrect = selectedAnswer === this.currentExercise.correctAnswer;
+        
+        this.disableAnswerButtons();
         
         document.querySelectorAll('.answer-btn').forEach(btn => {
             btn.classList.remove('correct', 'incorrect');
@@ -269,18 +354,24 @@ class ExerciseSystem {
         }
 
         setTimeout(() => {
-            this.generateNewExercise();
             this.rotateExerciseType();
-        }, 2000);
+            this.startContinuousMode();
+        }, 1500);
     }
 
     handleCorrectAnswer() {
         this.correctAnswers++;
-        this.showFeedback('Correct! Great ear!', 'correct');
+        this.streak++;
         
-        this.gameEngine.gameStats.coins += 10;
-        this.gameEngine.gameStats.score += 50;
+        const streakBonus = Math.floor(this.streak / 3) * 5;
+        const coinsEarned = 10 + streakBonus;
+        
+        this.showFeedback(`Correct! +${coinsEarned} coins ${this.streak > 2 ? `(Streak: ${this.streak})` : ''}`, 'correct');
+        
+        this.gameEngine.gameStats.coins += coinsEarned;
+        this.gameEngine.gameStats.score += 50 + (this.streak * 10);
         this.gameEngine.updateUI();
+        this.updateStreakDisplay();
         
         if (this.gameEngine.enemies.length > 0) {
             const randomEnemy = this.gameEngine.enemies[Math.floor(Math.random() * this.gameEngine.enemies.length)];
@@ -297,13 +388,27 @@ class ExerciseSystem {
     }
 
     handleIncorrectAnswer() {
+        this.streak = 0;
         this.showFeedback(`Incorrect. The answer was ${this.getAnswerLabel(this.currentExercise.correctAnswer)}`, 'incorrect');
         
         this.gameEngine.gameStats.health -= 5;
         this.gameEngine.updateUI();
+        this.updateStreakDisplay();
         
         if (this.gameEngine.gameStats.health <= 0) {
             this.gameEngine.gameOver();
+        }
+    }
+    
+    updateStreakDisplay() {
+        const streakCount = document.getElementById('streak-count');
+        if (streakCount) {
+            streakCount.textContent = this.streak;
+            if (this.streak > 0) {
+                streakCount.style.color = this.streak >= 5 ? '#ff9800' : '#66bb6a';
+            } else {
+                streakCount.style.color = '#999';
+            }
         }
     }
 
