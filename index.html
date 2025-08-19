@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musical Ear Training Tower Defense</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <header>
+            <h1>Musical Tower Defense</h1>
+            <div id="game-stats">
+                <span id="health">Health: 100</span>
+                <span id="score">Score: 0</span>
+                <span id="wave">Wave: 1</span>
+                <span id="coins">Coins: 50</span>
+            </div>
+        </header>
+
+        <div id="game-area">
+            <canvas id="game-canvas" width="800" height="600"></canvas>
+            
+            <div id="exercise-panel">
+                <div id="current-exercise">
+                    <h3>Interval Recognition</h3>
+                    <p id="exercise-description">Identify the interval to defend your tower!</p>
+                    <div id="audio-controls">
+                        <button id="play-exercise">🎵 Play</button>
+                        <button id="replay-exercise">🔄 Replay</button>
+                    </div>
+                </div>
+
+                <div id="answer-options">
+                    <button class="answer-btn" data-answer="minor-2nd">m2</button>
+                    <button class="answer-btn" data-answer="major-2nd">M2</button>
+                    <button class="answer-btn" data-answer="minor-3rd">m3</button>
+                    <button class="answer-btn" data-answer="major-3rd">M3</button>
+                    <button class="answer-btn" data-answer="perfect-4th">P4</button>
+                    <button class="answer-btn" data-answer="tritone">TT</button>
+                    <button class="answer-btn" data-answer="perfect-5th">P5</button>
+                    <button class="answer-btn" data-answer="octave">8va</button>
+                </div>
+
+                <div id="feedback"></div>
+            </div>
+        </div>
+
+        <div id="tower-shop">
+            <h3>Towers</h3>
+            <div class="tower-option" data-tower="interval" data-cost="25">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15' fill='%2366bb6a'/%3E%3Ctext x='20' y='25' text-anchor='middle' fill='white' font-size='12'%3E♪%3C/text%3E%3C/svg%3E" alt="Interval Tower">
+                <span>Interval (25)</span>
+            </div>
+            <div class="tower-option" data-tower="chord" data-cost="40">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15' fill='%2342a5f5'/%3E%3Ctext x='20' y='25' text-anchor='middle' fill='white' font-size='12'%3E♫%3C/text%3E%3C/svg%3E" alt="Chord Tower">
+                <span>Chord (40)</span>
+            </div>
+            <div class="tower-option" data-tower="scale" data-cost="60">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15' fill='%23ab47bc'/%3E%3Ctext x='20' y='25' text-anchor='middle' fill='white' font-size='12'%3E♬%3C/text%3E%3C/svg%3E" alt="Scale Tower">
+                <span>Scale (60)</span>
+            </div>
+        </div>
+
+        <div id="controls">
+            <button id="start-wave">Start Wave</button>
+            <button id="pause-game">Pause</button>
+            <button id="settings">Settings</button>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Settings</h3>
+            <label>
+                Volume: <input type="range" id="volume-slider" min="0" max="100" value="70">
+            </label>
+            <label>
+                Difficulty: 
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </label>
+            <button id="close-settings">Close</button>
+        </div>
+    </div>
+
+    <script src="audio-engine.js"></script>
+    <script src="game-engine.js"></script>
+    <script src="exercises.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
